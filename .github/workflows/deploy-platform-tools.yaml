@@ -80,8 +80,6 @@ jobs:
           --values ./external-dns/test-chart/values/dev-values.yaml \
           --namespace external-dns --create-namespace 
 
-          
-
        
       # Deploy Monitoring tools Prometheus and Grafana
       - name: Deploy EKS Monitoring
