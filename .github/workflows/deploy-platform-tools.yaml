@@ -38,14 +38,6 @@ jobs:
       - name: Login to EKS - update kubeconfig
         run: aws eks update-kubeconfig --name temporary-eks-cluster-${ENVIRONMENT_STAGE} --region $AWS_REGION
 
-      # Add deployment steps for each tool below
-      - name: Deploy ingress-nginx controller
-        run: kubectl apply -f ingress-nginx/deploy.yaml
-
-      # Example for a tool like Cluster Autoscaler
-      - name: Deploy Cluster Autoscaler
-        run: kubectl apply -f cluster-autoscaler/cluster-autoscale.yaml
-
       # Install Helm
       - name: Install Helm
         uses: Azure/setup-helm@v3
@@ -54,41 +46,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # Deploy Developer ReadOnly User Helm Chart
-      - name: Deploy Developer ReadOnly User Helm Chart
-        run: |
-            echo "Deploying Developer readonly-user-helm chart..."
-            helm upgrade --install developer-readonly-user k8s-user-roles/developer-readonly-user-helm
-        
+  
       - name: Deploy EKS Logging
         run: |
             helm upgrade --install efk-helm-chart ./eks-logging/efk-helm-chart \
             --values ./eks-logging/efk-helm-chart/values/dev-values.yaml \
             --namespace logging
 
-
-      - name: Deploy External DNS
-        run: |
-          helm upgrade --install external-dns-release ./external-dns/dns-chart \
-          --values ./external-dns/dns-chart/dev-values.yaml \
-          --set serviceAccount.name=external-dns-sa \
-          --namespace kube-system
-
-      - name: Deploy Test Nginx Application for External DNS
-        run: |
-          helm upgrade --install test-deployment ./external-dns/test-chart \
-          --values ./external-dns/test-chart/values/dev-values.yaml \
-          --namespace external-dns --create-namespace 
-
-       
-      # Deploy Monitoring tools Prometheus and Grafana
-      - name: Deploy EKS Monitoring
-        env:
-          ENVIRONMENT_STAGE: "dev" 
-        run: |
-          helm upgrade --install prometheus ./eks-monitoring/prometheus --namespace monitoring --values eks-monitoring/prometheus/values-dev.yaml
-          helm upgrade --install grafana ./eks-monitoring/grafana --namespace monitoring --values eks-monitoring/grafana/values-dev.yaml
-          
       # Repeat for each additional tool...
       # Example: Deploy External DNS
       # Example: Setup K8s User Roles
